@@ -79,6 +79,14 @@ final class ValidationCursor[A](val value: A):
     *   c.validateAs[Instant](_.until),
     * ).andValidateAs[Period](c.path(_.until))
     * }}}
+    *
+    * Or to place a result computed outside the cursor, such as a header that takes precedence over a field, at that field:
+    *
+    * {{{
+    * clientIdFrom(header).at(c.path(_.clientId))
+    * }}}
+    *
+    * `.at` moves every violation of the result, so keep it off one that already carries its path, such as that of [[validateAs]].
     */
   inline def path[B](inline f: A => B): Paths =
     Paths(fieldNames(f).map(Path.Key(_)))

@@ -16,9 +16,10 @@ trait ValidateAs:
   extension [A](a: A) def validateAs[B](using va: ValidatedAs[A, B]): Either[Violations[va.Err], B] = va.run(a)
 
   extension [V, A](value: Either[Violations[V], A])
-    def at(path: Violations.Path): Either[Violations[V], A] = value.left.map(_.asChild(path))
-    def at(key: String): Either[Violations[V], A]           = at(Violations.Path.Key(key))
-    def at(index: Int): Either[Violations[V], A]            = at(Violations.Path.Index(index))
+    def at(path: Violations.Path): Either[Violations[V], A]   = value.left.map(_.asChild(path))
+    def at(paths: Violations.Paths): Either[Violations[V], A] = value.left.map(_.asChild(paths))
+    def at(key: String): Either[Violations[V], A]             = at(Violations.Path.Key(key))
+    def at(index: Int): Either[Violations[V], A]              = at(Violations.Path.Index(index))
 
 /** Bridge typeclass that captures a [[Validation]] with its error type as a type member.
   *

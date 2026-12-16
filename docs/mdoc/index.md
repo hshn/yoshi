@@ -157,6 +157,23 @@ boundsBesideUpper.run(BoundsInput("x", "3")).left.map(_.toList)
 boundsBesideUpper.run(BoundsInput("10", "3")).left.map(_.toList)
 ```
 
+That makes `.at` the one to use when the value for a field is decided outside the cursor — a header that takes precedence over it, say.
+Such a result carries no path yet, so `.at(c.path(...))` places all of it at the field:
+
+```scala mdoc:silent
+def boundsWithUpper(rawUpper: String): Validation[Violation, BoundsInput, Bounds] =
+  Validation.cursor[BoundsInput] { c =>
+    (
+      c.validateAs[Int](_.lower),
+      rawUpper.validateAs[Int].at(c.path(_.upper)),
+    ).andValidateAs[Bounds]
+  }
+```
+
+```scala mdoc
+boundsWithUpper("x").run(BoundsInput("1", "3")).left.map(_.toList)
+```
+
 `validateN`, `validateWith` and `andValidateAs` take a single result and a tuple of them alike, so a validation keeps compiling as
 its fields come and go.
 

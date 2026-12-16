@@ -215,6 +215,34 @@ object CursorSpec extends ZIOSpecDefault {
             Violations.of(Violation.TooSmall(3, 10)).asChild("until"),
         )
       }
+
+      test("places a result computed outside the cursor at a field") {
+        val errors = Violations.of("bad")
+        val input  = Input(name = None, age = "", items = Nil, address = Input.Address(None))
+
+        def atAge(result: Either[Violations[String], Int]): Validation[String, Input, Int] =
+          Validation.cursor[Input](c => result.at(c.path(_.age)))
+
+        def atZip(result: Either[Violations[String], Int]): Validation[String, Input, Int] =
+          Validation.cursor[Input](c => result.at(c.path(_.address.zip)))
+
+        assertTrue(
+          atAge(Left(errors)).run(input) == Left(errors.asChild("age")),
+          atZip(Left(errors)).run(input) == Left(errors.asChild("zip").asChild("address")),
+          atZip(Right(42)).run(input) == Right(42),
+        )
+      }
+
+      test("leaves .at with a single segment, a key or an index as it was") {
+        val errors                                  = Violations.of("bad")
+        val failed: Either[Violations[String], Int] = Left(errors)
+
+        assertTrue(
+          failed.at(Violations.Path.Key("age")) == Left(errors.asChild("age")),
+          failed.at("age") == Left(errors.asChild("age")),
+          failed.at(0) == Left(errors.asChild(0)),
+        )
+      }
     }
     suiteAll("value") {
       test("passes unvalidated input through beside a validated field") {
