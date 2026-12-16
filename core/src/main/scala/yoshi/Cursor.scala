@@ -21,12 +21,29 @@ import yoshi.syntax.ValidatedAs
   * }
   * }}}
   *
+  * Read [[value]] for input that needs no validation, such as a field passed through as it is or one that only picks a branch. Unlike
+  * [[field]], it derives no path:
+  *
+  * {{{
+  * Validation.cursor[AddRoleInput] { c =>
+  *   (
+  *     c.validateAs[TenantId](_.tenantId),
+  *     c.validateAs[NonEmptyString](_.name),
+  *   ).validateN { (tenantId, name) =>
+  *     AddRole(tenantId, name, description = c.value.description)
+  *   }
+  * }
+  * }}}
+  *
+  * @param value
+  *   the input the cursor stands on, unvalidated
+  *
   * @see
   *   [[Validation.cursor]] for the factory method
   * @see
   *   [[CursorField]] for the result of `field()`
   */
-final class ValidationCursor[A](private val underlying: A):
+final class ValidationCursor[A](val value: A):
 
   /** Extract a field value and derive the path from the accessor at compile time.
     *
@@ -38,7 +55,7 @@ final class ValidationCursor[A](private val underlying: A):
     * }}}
     */
   inline def field[B](inline f: A => B): CursorField[B] =
-    new CursorField(f(underlying), Paths(fieldNames(f).map(Path.Key(_))))
+    new CursorField(f(value), Paths(fieldNames(f).map(Path.Key(_))))
 
   /** Validate a field in one step — extracts the field, validates it, and attaches the path.
     *
@@ -50,7 +67,7 @@ final class ValidationCursor[A](private val underlying: A):
     *
     * Equivalent to `c.field(_.name).validateAs[String]`. Use [[field]] when you need to override the path with `.at()`.
     */
-  inline def validateAs[B] = new CursorValidateAs[A, B](underlying)
+  inline def validateAs[B] = new CursorValidateAs[A, B](value)
 
   /** Derive the path of a field from the accessor at compile time, the same way [[field]] does, without reading the value.
     *
