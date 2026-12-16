@@ -216,6 +216,18 @@ object CursorSpec extends ZIOSpecDefault {
         )
       }
     }
+    suiteAll("value") {
+      test("passes unvalidated input through beside a validated field") {
+        val validation: Validation[Violation, Input, (Int, Option[String])] =
+          Validation.cursor[Input] { c =>
+            c.validateAs[Int](_.age).map(age => (age, c.value.address.zip))
+          }
+
+        val input = Input(name = None, age = "30", items = Nil, address = Input.Address(Some("12345")))
+
+        assertTrue(validation.run(input) == Right((30, Some("12345"))))
+      }
+    }
     suiteAll("field carried through unchanged") {
       test("combines with a field that is validated") {
         val validation: Validation[Violation, CursorSpec.Passthrough, CursorSpec.Parsed] =
