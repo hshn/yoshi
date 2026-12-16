@@ -5,6 +5,8 @@ on:
     branches: [master]
   pull_request:
 
+# Jobs that resolve different artifacts must not share an sbt cache key: the first
+# job to finish saves the cache, and a hit is never re-saved with what is missing.
 jobs:
   scalafmt:
     runs-on: ubuntu-latest
@@ -14,7 +16,13 @@ jobs:
         with:
           distribution: temurin
           java-version: "25.0.5+100000002.0.LTS"
-          cache: sbt
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cache/coursier
+            ~/.sbt
+          key: sbt-scalafmt-${{ hashFiles('project/build.properties') }}-${{ hashFiles('**/*.sbt', '.scalafmt.conf') }}
+          restore-keys: sbt-scalafmt-${{ hashFiles('project/build.properties') }}-
       - uses: sbt/setup-sbt@v1
       - run: sbt scalafmtCheckAll
 
@@ -30,7 +38,13 @@ jobs:
         with:
           distribution: temurin
           java-version: ${{ matrix.java }}
-          cache: sbt
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cache/coursier
+            ~/.sbt
+          key: sbt-${{ matrix.scala }}-${{ hashFiles('project/build.properties') }}-${{ hashFiles('**/*.sbt') }}
+          restore-keys: sbt-${{ matrix.scala }}-${{ hashFiles('project/build.properties') }}-
       - uses: sbt/setup-sbt@v1
       - if: matrix.scala == 'default'
         run: sbt test

@@ -15,7 +15,13 @@ jobs:
         with:
           distribution: temurin
           java-version: 25.0.5+100000002.0.LTS
-          cache: sbt
+      - uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.cache/coursier
+            ~/.sbt
+          key: sbt-default-${{ hashFiles('project/build.properties') }}-${{ hashFiles('**/*.sbt') }}
+          restore-keys: sbt-default-${{ hashFiles('project/build.properties') }}-
       - uses: sbt/setup-sbt@v1
       - run: sbt ci-release
         env:
