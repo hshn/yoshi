@@ -80,10 +80,10 @@ final class ValidationCursor[A](val value: A):
     * ).andValidateAs[Period](c.path(_.until))
     * }}}
     *
-    * Or to place a result computed outside the cursor, such as a header that takes precedence over a field, at that field:
+    * Or to place the result for a value decided by more than one field, such as a header that takes precedence over a form field:
     *
     * {{{
-    * clientIdFrom(header).at(c.path(_.clientId))
+    * c.value.headerClientId.orElse(c.value.clientId).validateAs[String].at(c.path(_.clientId))
     * }}}
     *
     * `.at` moves every violation of the result, so keep it off one that already carries its path, such as that of [[validateAs]].
