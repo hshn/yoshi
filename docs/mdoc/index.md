@@ -160,6 +160,31 @@ boundsBesideUpper.run(BoundsInput("10", "3")).left.map(_.toList)
 `validateN`, `validateWith` and `andValidateAs` take a single result and a tuple of them alike, so a validation keeps compiling as
 its fields come and go.
 
+## Values decided by more than one field
+
+Sometimes a single value comes from several input fields. A client id, for example, may arrive in a header as well as in the form, with
+the header taking precedence. No single accessor can express that choice, so `c.validateAs` has no field to read and no path to derive.
+Pick the value through `c.value`, validate it, and use `.at(c.path(...))` to name the field its violations belong to:
+
+```scala mdoc:silent
+case class TokenInput(headerClientId: Option[String], clientId: Option[String], code: Option[String])
+case class Token(clientId: String, code: String)
+
+val token: Validation[Violation, TokenInput, Token] =
+  Validation.cursor[TokenInput] { c =>
+    (
+      c.value.headerClientId.orElse(c.value.clientId).validateAs[String].at(c.path(_.clientId)),
+      c.validateAs[String](_.code),
+    ).validateN { (clientId, code) => Token(clientId, code) }
+  }
+```
+
+With both client ids missing, the violation is reported at `clientId`, where the form can show it:
+
+```scala mdoc
+token.run(TokenInput(headerClientId = None, clientId = None, code = Some("abc"))).left.map(_.toList)
+```
+
 ## Automatic container derivation
 
 Define a validator for `A → B`, and validators for `Option[A]`, `List[A]`, `Set[A]`, `Map[String, A]` are derived automatically:

@@ -79,6 +79,14 @@ final class ValidationCursor[A](val value: A):
     *   c.validateAs[Instant](_.until),
     * ).andValidateAs[Period](c.path(_.until))
     * }}}
+    *
+    * Or to place the result for a value decided by more than one field, such as a header that takes precedence over a form field:
+    *
+    * {{{
+    * c.value.headerClientId.orElse(c.value.clientId).validateAs[String].at(c.path(_.clientId))
+    * }}}
+    *
+    * `.at` moves every violation of the result, so keep it off one that already carries its path, such as that of [[validateAs]].
     */
   inline def path[B](inline f: A => B): Paths =
     Paths(fieldNames(f).map(Path.Key(_)))
