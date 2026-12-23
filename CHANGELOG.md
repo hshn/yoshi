@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.7.0](https://github.com/hshn/yoshi/compare/v0.6.0...v0.7.0) (2026-12-21)
+
+
+### Features
+
+* accept a cursor-derived path in .at on Either ([#271](https://github.com/hshn/yoshi/issues/271)) ([04569b9](https://github.com/hshn/yoshi/commit/04569b9e0d2103055451cdddbdaf239a0337b447))
+* expose the input on ValidationCursor ([#269](https://github.com/hshn/yoshi/issues/269)) ([1dc04cd](https://github.com/hshn/yoshi/commit/1dc04cd5c7d794cf85fe6ba743ad1ed6c578516d))
+
 ## [0.6.0](https://github.com/hshn/yoshi/compare/v0.5.0...v0.6.0) (2026-10-22)
 
 
